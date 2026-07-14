@@ -14,9 +14,9 @@ model Student {
   department String
   year       Int
   hasVoted   Boolean  @default(false)
-  vote       Vote?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+  vote       Vote?
 
   @@index([hasVoted])
   @@index([department])
@@ -28,9 +28,9 @@ model Candidate {
   photoUrl         String
   position         String
   shortDescription String
-  votes            Vote[]
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+  votes            Vote[]
 
   @@index([position])
 }
@@ -40,8 +40,8 @@ model Vote {
   studentId   String    @unique
   candidateId String
   createdAt   DateTime  @default(now())
-  candidate   Candidate @relation(fields: [candidateId], references: [id], onDelete: Restrict)
-  student     Student   @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  candidate   Candidate @relation(fields: [candidateId], references: [id])
+  student     Student   @relation(fields: [studentId], references: [id])
 
   @@index([candidateId])
   @@index([createdAt])
