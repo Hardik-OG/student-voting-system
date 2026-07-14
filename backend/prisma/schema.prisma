@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Student {
+  id         String   @id @default(cuid())
+  studentId  String   @unique
+  name       String
+  department String
+  year       Int
+  hasVoted   Boolean  @default(false)
+  vote       Vote?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([hasVoted])
+  @@index([department])
+}
+
+model Candidate {
+  id               String   @id @default(cuid())
+  name             String
+  photoUrl         String
+  position         String
+  shortDescription String
+  votes            Vote[]
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([position])
+}
+
+model Vote {
+  id          String    @id @default(cuid())
+  studentId   String    @unique
+  candidateId String
+  createdAt   DateTime  @default(now())
+  candidate   Candidate @relation(fields: [candidateId], references: [id], onDelete: Restrict)
+  student     Student   @relation(fields: [studentId], references: [id], onDelete: Restrict)
+
+  @@index([candidateId])
+  @@index([createdAt])
+}
+
+model Admin {
+  id           String    @id @default(cuid())
+  username     String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  lastLoginAt  DateTime?
+}
+
+model ElectionSetting {
+  id        String   @id @default("global")
+  title     String   @default("Student Council Election")
+  isOpen    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
